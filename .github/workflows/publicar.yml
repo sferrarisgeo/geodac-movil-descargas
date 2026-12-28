@@ -1,0 +1,29 @@
+name: Publicar versión
+
+# El repo privado geogac-movil sube cada APK firmado a entregas/vX.Y.Z/ (con una llave de despliegue).
+# Acá se convierte en una release pública: la app de los celulares mira releases/latest y ofrece actualizar.
+on:
+  push:
+    branches: [main]
+    paths: ['entregas/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Crear las releases que falten
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for d in $(ls -d entregas/v*/ 2>/dev/null | sort -V); do
+            ETIQUETA=$(basename "$d")
+            if gh release view "$ETIQUETA" >/dev/null 2>&1; then echo "$ETIQUETA ya publicada"; continue; fi
+            APK=$(ls "$d"*.apk | head -1)
+            NOTAS="$d/notas.md"; [ -f "$NOTAS" ] || { echo "Mejoras y correcciones." > /tmp/notas.md; NOTAS=/tmp/notas.md; }
+            gh release create "$ETIQUETA" "$APK" --title "GeoDAC móvil ${ETIQUETA#v}" --notes-file "$NOTAS" --latest
+          done
