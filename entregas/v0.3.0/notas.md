@@ -1,0 +1,2 @@
+- Recordar clave 1.0: tilde «Recordar la clave en este celular» en Ingresar. La clave se guarda por servidor y usuario, cifrada (AES-256-GCM) con una llave del Keystore de Android que no sale del celular; al abrir la app, si el servidor responde, entra sola (si hace falta el código de 6 números lo sigue pidiendo); al volver con «Atrás» o con la sesión cerrada la clave ya está completa y alcanza con tocar Entrar. Destildarlo, cambiar de usuario o borrar el servidor la borra.
+
